@@ -422,6 +422,24 @@ function IdCardsPage() {
         clonedCard.style.top = "0";
         clonedCard.style.transform = "none";
         clonedCard.style.boxShadow = "none";
+        clonedDocument.documentElement.style.backgroundColor = "transparent";
+        clonedDocument.documentElement.style.borderColor = "transparent";
+        clonedDocument.body.style.backgroundColor = "transparent";
+        clonedDocument.body.style.borderColor = "transparent";
+
+        const clonedWindow = clonedDocument.defaultView;
+        if (!clonedWindow) return;
+        for (const element of [clonedCard, ...clonedCard.querySelectorAll("*")]) {
+          const computedStyle = clonedWindow.getComputedStyle(element);
+          for (const side of ["top", "right", "bottom", "left"] as const) {
+            if (
+              computedStyle.getPropertyValue(`border-${side}-style`) === "none" ||
+              computedStyle.getPropertyValue(`border-${side}-width`) === "0px"
+            ) {
+              element.style.setProperty(`border-${side}-color`, "transparent", "important");
+            }
+          }
+        }
       },
     });
     return canvas.toDataURL("image/png");
