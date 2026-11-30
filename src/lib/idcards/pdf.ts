@@ -128,6 +128,25 @@ function drawContain(doc: jsPDF, img: LoadedImage, ox: number, oy: number, box: 
   doc.addImage(img.dataUrl, "PNG", box.x + (box.w - dw) / 2 + ox, box.y + (box.h - dh) / 2 + oy, dw, dh, undefined, "FAST");
 }
 
+/** Small crop marks sit outside the card artwork and never cover its edges. */
+function drawCutMarks(doc: jsPDF, x: number, y: number): void {
+  const offset = 0.8;
+  const length = 2;
+  const right = x + CARD_W;
+  const bottom = y + CARD_H;
+
+  doc.setDrawColor("#202020");
+  doc.setLineWidth(0.2);
+  doc.line(x - offset - length, y, x - offset, y);
+  doc.line(x, y - offset - length, x, y - offset);
+  doc.line(right + offset, y, right + offset + length, y);
+  doc.line(right, y - offset - length, right, y - offset);
+  doc.line(x - offset - length, bottom, x - offset, bottom);
+  doc.line(x, bottom + offset, x, bottom + offset + length);
+  doc.line(right + offset, bottom, right + offset + length, bottom);
+  doc.line(right, bottom + offset, right, bottom + offset + length);
+}
+
 export function drawIdCard(
   doc: jsPDF,
   data: IdCardData,
@@ -231,7 +250,7 @@ export function drawIdCard(
   if (images.logo) drawContain(doc, images.logo, ox, oy, lg);
 }
 
-/** Single card PDF at its exact physical size: 85.6 mm × 54 mm (CR80). */
+/** Single card on a centered A4 page, retaining its exact physical CR80 size. */
 export async function generateIdCardPDF(
   data: IdCardData,
   urls: {
@@ -241,13 +260,16 @@ export async function generateIdCardPDF(
   },
   renderedCard?: string,
 ): Promise<jsPDF> {
-  const doc = new jsPDF({ unit: "mm", format: [CARD_W, CARD_H], orientation: "landscape" });
+  const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+  const x = (doc.internal.pageSize.getWidth() - CARD_W) / 2;
+  const y = (doc.internal.pageSize.getHeight() - CARD_H) / 2;
   if (renderedCard) {
-    doc.addImage(renderedCard, "PNG", 0, 0, CARD_W, CARD_H);
+    doc.addImage(renderedCard, "PNG", x, y, CARD_W, CARD_H);
   } else {
     const images = await loadCardImages(urls);
-    drawIdCard(doc, data, images);
+    drawIdCard(doc, data, images, x, y);
   }
+  drawCutMarks(doc, x, y);
   return doc;
 }
 
@@ -264,33 +286,36 @@ export async function generateIdCardPrintSheet(
 ): Promise<jsPDF> {
   const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
   const images = renderedCard ? null : await loadCardImages(urls);
-  const margin = 6;
+  const safeCopies = Math.max(1, Math.min(50, Number.isFinite(copies) ? Math.trunc(copies) : 1));
   const gap = 3;
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
-  const perRow = Math.floor((pageW - margin * 2 + gap) / (CARD_W + gap));
-  const perCol = Math.floor((pageH - margin * 2 + gap) / (CARD_H + gap));
-  const perPage = Math.max(perRow * perCol, 1);
-  let placed = 0;
-  for (let index = 0; index < copies; index++) {
-    if (placed === perPage) {
-      doc.addPage();
-      placed = 0;
+  const maxColumns = Math.max(1, Math.floor((pageW - 12 + gap) / (CARD_W + gap)));
+  const maxRows = Math.max(1, Math.floor((pageH - 12 + gap) / (CARD_H + gap)));
+  const perPage = maxColumns * maxRows;
+
+  for (let pageStart = 0; pageStart < safeCopies; pageStart += perPage) {
+    if (pageStart > 0) doc.addPage();
+    const copiesOnPage = Math.min(perPage, safeCopies - pageStart);
+    const columns = Math.min(maxColumns, copiesOnPage);
+    const rows = Math.ceil(copiesOnPage / columns);
+    const gridW = columns * CARD_W + (columns - 1) * gap;
+    const gridH = rows * CARD_H + (rows - 1) * gap;
+    const startX = (pageW - gridW) / 2;
+    const startY = (pageH - gridH) / 2;
+
+    for (let index = 0; index < copiesOnPage; index++) {
+      const row = Math.floor(index / columns);
+      const col = index % columns;
+      const x = startX + col * (CARD_W + gap);
+      const y = startY + row * (CARD_H + gap);
+      if (renderedCard) {
+        doc.addImage(renderedCard, "PNG", x, y, CARD_W, CARD_H);
+      } else if (images) {
+        drawIdCard(doc, data, images, x, y);
+      }
+      drawCutMarks(doc, x, y);
     }
-    const row = Math.floor(placed / perRow);
-    const col = placed % perRow;
-    const x = margin + col * (CARD_W + gap);
-    const y = margin + row * (CARD_H + gap);
-    if (renderedCard) {
-      doc.addImage(renderedCard, "PNG", x, y, CARD_W, CARD_H);
-    } else if (images) {
-      drawIdCard(doc, data, images, x, y);
-    }
-    // Cut guide around each card
-    doc.setDrawColor("#b9c6be");
-    doc.setLineWidth(0.2);
-    doc.roundedRect(x, y, CARD_W, CARD_H, 2.2, 2.2, "S");
-    placed += 1;
   }
   return doc;
 }

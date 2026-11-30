@@ -1,4 +1,4 @@
 # Remaining Work
-- [x] Build Reports & Analytics with date and currency filters, summaries, charts, and CSV/Excel/PDF exports.
-- [ ] Verify the signed-in reports flow, current preview diagnostics, and commit the completed work.
-- [ ] Add ID card history that includes saved cards and make PDF output match the on-screen card without layout changes.
+- [x] Build Reports & Analytics with date and currency filters, summaries, charts, and CSV/Excel/PDF exports; verify the signed-in page and CSV export.
+- [ ] Check current preview diagnostics and commit the completed work.
+- [ ] Verify saved ID card history and export the unchanged card artwork on A4 with cutting guides.

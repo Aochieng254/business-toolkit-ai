@@ -429,7 +429,7 @@ function IdCardsPage() {
 
         const clonedWindow = clonedDocument.defaultView;
         if (!clonedWindow) return;
-        for (const element of [clonedCard, ...clonedCard.querySelectorAll("*")]) {
+        for (const element of [clonedCard, ...clonedCard.querySelectorAll<HTMLElement>("*")]) {
           const computedStyle = clonedWindow.getComputedStyle(element);
           for (const side of ["top", "right", "bottom", "left"] as const) {
             if (
@@ -772,7 +772,7 @@ function IdCardsPage() {
                 ) : (
                   <Download className="mr-2 h-4 w-4" />
                 )}
-                Download PDF (85.6 × 54 mm)
+                Download A4 PDF (one card with cut lines)
               </Button>
               <div className="flex items-end gap-2">
                 <div className="space-y-1.5">

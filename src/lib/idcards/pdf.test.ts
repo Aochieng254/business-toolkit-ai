@@ -4,10 +4,10 @@ import { generateIdCardPDF } from "./pdf";
 import { DEFAULT_ID_CARD } from "./api";
 
 describe("ID card PDF dimensions", () => {
-  it("creates a card-sized PDF at exactly 85.6 × 54 mm", async () => {
+  it("places the unchanged-size card on an A4 portrait page", async () => {
     const pdf = await generateIdCardPDF(DEFAULT_ID_CARD, {});
 
-    assert.equal(Number(pdf.internal.pageSize.getWidth().toFixed(1)), 85.6);
-    assert.equal(Number(pdf.internal.pageSize.getHeight().toFixed(1)), 54);
+    assert.equal(Number(pdf.internal.pageSize.getWidth().toFixed(1)), 210);
+    assert.equal(Number(pdf.internal.pageSize.getHeight().toFixed(1)), 297);
   });
 });
