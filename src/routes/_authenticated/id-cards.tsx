@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type Ref } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import html2canvas from "html2canvas";
 import {
   BadgePlus,
   Download,
@@ -32,15 +31,12 @@ import {
   type IdCardRow,
 } from "@/lib/idcards/api";
 import {
-  CARD_BG,
   CARD_H,
   CARD_W,
-  GREEN,
-  HEADER_TEXT,
-  YELLOW,
   generateIdCardPDF,
   generateIdCardPrintSheet,
 } from "@/lib/idcards/pdf";
+import { renderIdCardCanvas } from "@/lib/idcards/render";
 
 export const Route = createFileRoute("/_authenticated/id-cards")({
   head: () => ({
@@ -85,10 +81,18 @@ function CardPreview({
   zoom: number;
   cardRef: Ref<HTMLDivElement>;
 }) {
-  const fields = data.fields.slice(0, 4);
-  const sigTop = 28.2 - 2.55 + fields.length * 4.3;
   const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const [containerWidth, setContainerWidth] = useState(0);
+
+  const setCanvasRef = useCallback(
+    (node: HTMLCanvasElement | null) => {
+      canvasRef.current = node;
+      if (typeof cardRef === "function") cardRef(node);
+      else if (cardRef) Object.assign(cardRef, { current: node });
+    },
+    [cardRef],
+  );
 
   useEffect(() => {
     const container = containerRef.current;
@@ -104,218 +108,32 @@ function CardPreview({
     ? Math.min(zoom, Math.max(0.5, (containerWidth - 24) / (CARD_W * (96 / 25.4))))
     : Math.min(zoom, 1);
 
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    void renderIdCardCanvas(canvas, data, urls).catch(() => undefined);
+  }, [data, urls]);
+
   return (
     <div
       ref={containerRef}
       className="relative flex w-full justify-center"
       style={{ height: `${CARD_H * fitZoom}mm` }}
     >
-      <div
-        ref={cardRef}
+      <canvas
+        ref={setCanvasRef}
         data-id-card-capture="true"
         style={{
           width: `${CARD_W}mm`,
           height: `${CARD_H}mm`,
-          background: CARD_BG,
-          borderRadius: "2.2mm",
-          color: HEADER_TEXT,
           position: "absolute",
           top: 0,
           left: "50%",
           transform: `translateX(-50%) scale(${fitZoom})`,
           transformOrigin: "top center",
-          overflow: "hidden",
-          fontFamily: "'Arial Narrow', 'Helvetica Neue', Arial, sans-serif",
           boxShadow: "0 10px 30px -12px rgba(0,0,0,0.35)",
         }}
-      >
-        {/* Company name */}
-        <div
-          style={{
-            position: "absolute",
-            left: "11.5mm",
-            right: "2.2mm",
-            top: 0,
-            height: "11.5mm",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontWeight: 700,
-            fontSize: "5mm",
-            letterSpacing: "-0.01em",
-            lineHeight: 1.05,
-            textAlign: "center",
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-          }}
-        >
-          {data.companyName || "Company Name"}
-        </div>
-
-        {/* Logo */}
-        {urls.logo && (
-          <img
-            src={urls.logo}
-            alt="logo"
-            style={{
-              position: "absolute",
-              left: "2mm",
-              top: "2.6mm",
-              width: "8.5mm",
-              height: "8.5mm",
-              objectFit: "contain",
-            }}
-          />
-        )}
-
-        {/* Badge */}
-        <div
-          style={{
-            position: "absolute",
-            left: "20mm",
-            top: "13.2mm",
-            width: "31mm",
-            height: "5.2mm",
-            background: GREEN,
-            borderRadius: "0.6mm",
-            color: YELLOW,
-            fontWeight: 700,
-            fontSize: "3.6mm",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            lineHeight: 1,
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-          }}
-        >
-          {data.badgeText || "STAFF ID CARD"}
-        </div>
-
-        {/* Photo */}
-        <div
-          style={{
-            position: "absolute",
-            left: "55.2mm",
-            top: "12.8mm",
-            width: "28mm",
-            height: "29.2mm",
-            border: `0.55mm solid ${GREEN}`,
-            borderRadius: "1.4mm",
-            background: "#ffffff",
-            overflow: "hidden",
-          }}
-        >
-          {urls.photo ? (
-            <img
-              src={urls.photo}
-              alt="holder"
-              style={{ width: "100%", height: "100%", objectFit: "cover" }}
-            />
-          ) : (
-            <div
-              style={{
-                width: "100%",
-                height: "100%",
-                background: "#e8f5ec",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: "2.6mm",
-                color: "#7ba289",
-              }}
-            >
-              Photo
-            </div>
-          )}
-        </div>
-
-        {/* Name */}
-        <div
-          style={{
-            position: "absolute",
-            left: "3mm",
-            top: "21.3mm",
-            fontWeight: 700,
-            fontSize: "4.4mm",
-            lineHeight: 1,
-            maxWidth: "50mm",
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-          }}
-        >
-          {data.fullName || "Full Name"}
-        </div>
-
-        {/* Fields */}
-        {fields.map((f, i) => (
-          <div
-            key={i}
-            style={{
-              position: "absolute",
-              left: "3mm",
-              top: `${25.65 + i * 4.3}mm`,
-              fontSize: "3.4mm",
-              lineHeight: 1,
-              display: "flex",
-              width: "50mm",
-            }}
-          >
-            <span style={{ width: "14mm", overflow: "hidden", whiteSpace: "nowrap" }}>{f.label}</span>
-            <span style={{ width: "1.8mm" }}>:</span>
-            <span style={{ fontWeight: 700, fontSize: "3.8mm", marginTop: "-0.2mm", overflow: "hidden", whiteSpace: "nowrap" }}>
-              {f.value}
-            </span>
-          </div>
-        ))}
-
-        {/* Authorizing signature */}
-        <div
-          style={{
-            position: "absolute",
-            left: "3mm",
-            top: `${sigTop}mm`,
-            display: "flex",
-            alignItems: "center",
-            gap: "1.2mm",
-            fontSize: "3.4mm",
-            lineHeight: 1,
-            maxWidth: "52mm",
-          }}
-        >
-          <span style={{ whiteSpace: "nowrap" }}>{data.signatureLabel}</span>
-          {urls.signature && (
-            <img
-              src={urls.signature}
-              alt="signature"
-              style={{ height: "6.6mm", maxWidth: "18mm", objectFit: "contain" }}
-            />
-          )}
-        </div>
-
-        {/* Footer strip */}
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: `${CARD_H - 45.6}mm`,
-            background: GREEN,
-            color: YELLOW,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "0.7mm",
-            padding: "0 2mm",
-            textAlign: "center",
-          }}
-        >
-          <span style={{ fontSize: "2.55mm", fontWeight: 700, lineHeight: 1 }}>{data.footerLine1}</span>
-          <span style={{ fontSize: "2.55mm", fontWeight: 700, lineHeight: 1 }}>{data.footerLine2}</span>
-        </div>
-      </div>
+      />
     </div>
   );
 }
@@ -332,7 +150,7 @@ function IdCardsPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [zoom, setZoom] = useState(2);
   const [copies, setCopies] = useState(10);
-  const previewCardRef = useRef<HTMLDivElement>(null);
+  const previewCardRef = useRef<HTMLCanvasElement>(null);
   const fileRefs = useRef<Record<ImageKind, HTMLInputElement | null>>({
     logo: null,
     photo: null,
@@ -408,41 +226,8 @@ function IdCardsPage() {
   const captureCardPreview = async () => {
     const card = previewCardRef.current;
     if (!card) throw new Error("The card preview is not ready.");
-    const canvas = await html2canvas(card, {
-      backgroundColor: null,
-      scale: 4,
-      useCORS: true,
-      width: card.offsetWidth,
-      height: card.offsetHeight,
-      onclone: (clonedDocument) => {
-        const clonedCard = clonedDocument.querySelector<HTMLElement>("[data-id-card-capture]");
-        if (!clonedCard) return;
-        clonedCard.style.position = "relative";
-        clonedCard.style.left = "0";
-        clonedCard.style.top = "0";
-        clonedCard.style.transform = "none";
-        clonedCard.style.boxShadow = "none";
-        clonedDocument.documentElement.style.backgroundColor = "transparent";
-        clonedDocument.documentElement.style.borderColor = "transparent";
-        clonedDocument.body.style.backgroundColor = "transparent";
-        clonedDocument.body.style.borderColor = "transparent";
-
-        const clonedWindow = clonedDocument.defaultView;
-        if (!clonedWindow) return;
-        for (const element of [clonedCard, ...clonedCard.querySelectorAll<HTMLElement>("*")]) {
-          const computedStyle = clonedWindow.getComputedStyle(element);
-          for (const side of ["top", "right", "bottom", "left"] as const) {
-            if (
-              computedStyle.getPropertyValue(`border-${side}-style`) === "none" ||
-              computedStyle.getPropertyValue(`border-${side}-width`) === "0px"
-            ) {
-              element.style.setProperty(`border-${side}-color`, "transparent", "important");
-            }
-          }
-        }
-      },
-    });
-    return canvas.toDataURL("image/png");
+    await renderIdCardCanvas(card, data, urls);
+    return card.toDataURL("image/png");
   };
 
   const startNew = () => {

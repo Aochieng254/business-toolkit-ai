@@ -10,4 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Business reporting reads each user's financial records through the browser client so existing row-level access policies remain the authorization boundary.
-- ID card PDFs embed the browser-rendered preview so single-card and print-sheet exports preserve the design shown to the user.
+- ID card previews and PDFs share one browser canvas render so single-card and print-sheet exports match while keeping text inside the card.
