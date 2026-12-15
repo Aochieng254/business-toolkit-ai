@@ -79,7 +79,7 @@ function CardPreview({
   data: IdCardData;
   urls: CardUrls;
   zoom: number;
-  cardRef: Ref<HTMLDivElement>;
+  cardRef: Ref<HTMLCanvasElement>;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
