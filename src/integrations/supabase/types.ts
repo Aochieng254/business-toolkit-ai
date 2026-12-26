@@ -23,6 +23,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -52,6 +53,7 @@ export type Database = {
           tokens_out: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           conversation_id: string
@@ -95,6 +97,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auto_save_conversions?: boolean
           created_at?: string
@@ -134,6 +137,7 @@ export type Database = {
           tokens_out: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -166,18 +170,19 @@ export type Database = {
           event_id: string
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           provider: string
           resource_id: string | null
           user_id: string | null
           verified: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_id: string
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           provider?: string
           resource_id?: string | null
           user_id?: string | null
@@ -188,7 +193,7 @@ export type Database = {
           event_id?: string
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           provider?: string
           resource_id?: string | null
           user_id?: string | null
@@ -211,6 +216,7 @@ export type Database = {
           user_id: string
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           created_at?: string
@@ -249,7 +255,7 @@ export type Database = {
           finished_at: string | null
           id: string
           ocr_language: string | null
-          options: Json
+          options: NonNullable<Json>
           output_file_id: string | null
           output_name: string | null
           output_size_bytes: number | null
@@ -264,6 +270,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           counted_against_quota?: boolean
           created_at?: string
@@ -271,7 +278,7 @@ export type Database = {
           finished_at?: string | null
           id?: string
           ocr_language?: string | null
-          options?: Json
+          options?: NonNullable<Json>
           output_file_id?: string | null
           output_name?: string | null
           output_size_bytes?: number | null
@@ -293,7 +300,7 @@ export type Database = {
           finished_at?: string | null
           id?: string
           ocr_language?: string | null
-          options?: Json
+          options?: NonNullable<Json>
           output_file_id?: string | null
           output_name?: string | null
           output_size_bytes?: number | null
@@ -331,6 +338,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           created_at?: string
@@ -363,6 +371,7 @@ export type Database = {
           file_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_id: string
@@ -390,16 +399,17 @@ export type Database = {
           file_id: string | null
           folder_id: string | null
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
           file_id?: string | null
           folder_id?: string | null
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           user_id: string
         }
         Update: {
@@ -408,7 +418,7 @@ export type Database = {
           file_id?: string | null
           folder_id?: string | null
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           user_id?: string
         }
         Relationships: [
@@ -435,6 +445,7 @@ export type Database = {
           tag_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_id: string
@@ -475,6 +486,7 @@ export type Database = {
           user_id: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_id: string
@@ -514,7 +526,7 @@ export type Database = {
           is_archived: boolean
           is_favorite: boolean
           is_trashed: boolean
-          metadata: Json
+          metadata: NonNullable<Json>
           mime_type: string | null
           name: string
           size_bytes: number
@@ -526,6 +538,7 @@ export type Database = {
           user_id: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           extension?: string | null
@@ -534,7 +547,7 @@ export type Database = {
           is_archived?: boolean
           is_favorite?: boolean
           is_trashed?: boolean
-          metadata?: Json
+          metadata?: NonNullable<Json>
           mime_type?: string | null
           name: string
           size_bytes?: number
@@ -554,7 +567,7 @@ export type Database = {
           is_archived?: boolean
           is_favorite?: boolean
           is_trashed?: boolean
-          metadata?: Json
+          metadata?: NonNullable<Json>
           mime_type?: string | null
           name?: string
           size_bytes?: number
@@ -589,6 +602,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           color?: string | null
           created_at?: string
@@ -626,15 +640,16 @@ export type Database = {
       id_cards: {
         Row: {
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           owner: string
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           owner: string
           title?: string
@@ -642,7 +657,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           owner?: string
           title?: string
@@ -665,6 +680,7 @@ export type Database = {
           user_id: string
           vat_percent: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -724,6 +740,7 @@ export type Database = {
           user_id: string
           vat_total: number
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           created_at?: string
@@ -799,6 +816,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -830,6 +848,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -863,6 +882,7 @@ export type Database = {
           user_id: string
           vat_percent: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -924,6 +944,7 @@ export type Database = {
           valid_until: string | null
           vat_total: number
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           converted_invoice_id?: string | null
@@ -1008,6 +1029,7 @@ export type Database = {
           user_id: string
           vat_percent: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -1071,6 +1093,7 @@ export type Database = {
           user_id: string
           vat_total: number
         }
+        ComputedFields: never
         Insert: {
           amount_received?: number
           company_id?: string | null
@@ -1146,6 +1169,7 @@ export type Database = {
           opened_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           file_id: string
           id?: string
@@ -1181,6 +1205,7 @@ export type Database = {
           user_id: string
           view_count: number
         }
+        ComputedFields: never
         Insert: {
           allow_download?: boolean
           created_at?: string
@@ -1230,6 +1255,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cancel_at_period_end?: boolean
           created_at?: string
@@ -1268,6 +1294,7 @@ export type Database = {
           name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           color?: string | null
           created_at?: string
@@ -1291,6 +1318,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
