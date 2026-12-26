@@ -67,7 +67,7 @@ export async function saveIdCard(
   if (id) {
     const { data: row, error } = await supabase
       .from("id_cards")
-      .update({ title, data: data as unknown as Json })
+      .update({ title, data: data as unknown as Exclude<Json, null> })
       .eq("id", id)
       .eq("owner", authData.user.id)
       .select("*")
@@ -77,7 +77,7 @@ export async function saveIdCard(
   }
   const { data: row, error } = await supabase
     .from("id_cards")
-    .insert({ owner: authData.user.id, title, data: data as unknown as Json })
+    .insert({ owner: authData.user.id, title, data: data as unknown as Exclude<Json, null> })
     .select("*")
     .single();
   if (error) throw error;

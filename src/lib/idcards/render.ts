@@ -19,7 +19,6 @@ export interface IdCardImageUrls {
 }
 
 const RENDER_SCALE = 15;
-const CSS_PIXELS_PER_MM = 96 / 25.4;
 const FONT_FAMILY = '"Arial Narrow", "Helvetica Neue", Arial, sans-serif';
 
 export function fittedFontSizeMm(
@@ -39,7 +38,10 @@ export function fittedFontSizeMm(
 }
 
 function setFont(ctx: CanvasRenderingContext2D, sizeMm: number, weight: 400 | 700): void {
-  ctx.font = `${weight} ${sizeMm * CSS_PIXELS_PER_MM}px ${FONT_FAMILY}`;
+  // The drawing context is scaled so one canvas unit represents one millimeter.
+  // Use the millimeter-sized font directly; converting to CSS pixels here would
+  // apply that conversion again when the canvas is drawn and enlarge the text.
+  ctx.font = `${weight} ${sizeMm}px ${FONT_FAMILY}`;
 }
 
 function drawFitText(
@@ -58,7 +60,7 @@ function drawFitText(
   const fittedSize = fittedFontSizeMm(
     (sizeMm) => {
       setFont(ctx, sizeMm, weight);
-      return ctx.measureText(text).width / CSS_PIXELS_PER_MM;
+      return ctx.measureText(text).width;
     },
     maxWidthMm,
     preferredSizeMm,
@@ -68,7 +70,7 @@ function drawFitText(
   ctx.fillStyle = color;
   ctx.textAlign = align;
   ctx.textBaseline = "alphabetic";
-  ctx.fillText(text, xMm, baselineMm, maxWidthMm * CSS_PIXELS_PER_MM);
+  ctx.fillText(text, xMm, baselineMm, maxWidthMm);
   return fittedSize;
 }
 
@@ -248,7 +250,7 @@ export async function renderIdCardCanvas(
   );
   if (elements.signature) {
     setFont(ctx, signatureLabelSize, 400);
-    const labelWidth = ctx.measureText(data.signatureLabel || "").width / CSS_PIXELS_PER_MM;
+    const labelWidth = ctx.measureText(data.signatureLabel || "").width;
     drawContain(ctx, elements.signature, {
       x: LAYOUT.fieldLabelX + labelWidth + 1.2,
       y: signatureBaseline - LAYOUT.sigImageH,

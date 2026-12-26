@@ -269,7 +269,7 @@ function IdCardsPage() {
     try {
       await persistCurrentCard();
       const cardImage = await captureCardPreview();
-      const doc = await generateIdCardPDF(data, urls, cardImage);
+      const doc = await generateIdCardPDF(cardImage);
       doc.save(`id-card-${(title || "card").toLowerCase().replace(/\s+/g, "-")}.pdf`);
       toast.success("Card saved to history and PDF downloaded");
     } catch {
@@ -284,7 +284,7 @@ function IdCardsPage() {
     try {
       await persistCurrentCard();
       const cardImage = await captureCardPreview();
-      const doc = await generateIdCardPrintSheet(data, urls, Math.max(1, Math.min(50, copies)), cardImage);
+      const doc = await generateIdCardPrintSheet(cardImage, Math.max(1, Math.min(50, copies)));
       doc.save(`id-cards-sheet-${(title || "card").toLowerCase().replace(/\s+/g, "-")}.pdf`);
       toast.success("Print sheet downloaded");
     } catch {
