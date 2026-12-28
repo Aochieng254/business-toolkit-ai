@@ -15,6 +15,20 @@
       "when": 1793170813171,
       "tag": "0001_id_card_assets_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798461937293,
+      "tag": "0002_create_login_audit_logs",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798461947212,
+      "tag": "0003_optimize_login_audit_rls",
+      "breakpoints": true
     }
   ]
 }

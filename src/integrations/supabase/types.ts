@@ -805,6 +805,25 @@ export type Database = {
           },
         ]
       }
+      login_audit_logs: {
+        Row: {
+          id: string
+          signed_in_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          signed_in_at?: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          signed_in_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           body: string | null
