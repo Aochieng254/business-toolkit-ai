@@ -47,7 +47,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   }),
 });
 
-type LogKind = "conversions" | "ai" | "files" | "billing";
+type LogKind = "conversions" | "ai" | "files" | "billing" | "signins";
 
 function AdminPage() {
   const fetchOverview = useServerFn(getAdminOverview);
@@ -133,12 +133,13 @@ function AdminPage() {
           <TabsTrigger value="ai">AI</TabsTrigger>
           <TabsTrigger value="files">Files</TabsTrigger>
           <TabsTrigger value="billing">Billing</TabsTrigger>
+          <TabsTrigger value="signins">Sign-ins</TabsTrigger>
         </TabsList>
 
         <TabsContent value="users" className="mt-4">
           <UsersPanel />
         </TabsContent>
-        {(["conversions", "ai", "files", "billing"] as LogKind[]).map((kind) => (
+        {(["conversions", "ai", "files", "billing", "signins"] as LogKind[]).map((kind) => (
           <TabsContent key={kind} value={kind} className="mt-4">
             <LogPanel kind={kind} />
           </TabsContent>
@@ -281,6 +282,7 @@ const LOG_TITLES: Record<LogKind, string> = {
   ai: "AI requests",
   files: "File activity",
   billing: "Billing events",
+  signins: "Sign-in history",
 };
 
 function LogPanel({ kind }: { kind: LogKind }) {
@@ -329,7 +331,7 @@ function LogPanel({ kind }: { kind: LogKind }) {
                   </div>
                 </div>
                 <span className="shrink-0 text-xs text-muted-foreground">
-                  {new Date(r.created_at).toLocaleString()}
+                  {new Date(r.signed_in_at ?? r.created_at).toLocaleString()}
                 </span>
               </div>
             ))}
@@ -341,6 +343,7 @@ function LogPanel({ kind }: { kind: LogKind }) {
 }
 
 function logLabel(kind: LogKind, r: any) {
+  if (kind === "signins") return "Successful sign-in";
   if (kind === "conversions") return r.tool ?? r.job_type ?? "conversion";
   if (kind === "ai") return r.action ?? "ai";
   if (kind === "files") return r.action ?? "file";
@@ -348,6 +351,7 @@ function logLabel(kind: LogKind, r: any) {
 }
 
 function logDetail(kind: LogKind, r: any) {
+  if (kind === "signins") return r.user_full_name ?? "";
   if (kind === "conversions")
     return [r.status, r.source_name].filter(Boolean).join(" · ");
   if (kind === "ai") return `${(r.tokens_in ?? 0) + (r.tokens_out ?? 0)} tokens · ${r.status ?? ""}`;

@@ -94,7 +94,7 @@ export const listAllUsers = createServerFn({ method: "GET" })
   });
 
 const logSchema = z.object({
-  kind: z.enum(["conversions", "ai", "files", "billing"]),
+  kind: z.enum(["conversions", "ai", "files", "billing", "signins"]),
   limit: z.number().int().min(1).max(200).optional(),
 });
 
@@ -113,21 +113,29 @@ export const listAdminLogs = createServerFn({ method: "GET" })
           ? "ai_usage_log"
           : data.kind === "files"
             ? "file_activity"
-            : "billing_events";
+            : data.kind === "signins"
+              ? "login_audit_logs"
+              : "billing_events";
 
-    const { data: rows } = await supabaseAdmin
+    const timestampColumn = data.kind === "signins" ? "signed_in_at" : "created_at";
+    const { data: rows, error } = await supabaseAdmin
       .from(table)
       .select("*")
-      .order("created_at", { ascending: false })
+      .order(timestampColumn, { ascending: false })
       .limit(limit);
+    if (error) throw new Error("Could not load admin activity logs.");
 
     const ids = [...new Set((rows ?? []).map((r: any) => r.user_id).filter(Boolean))];
     const { data: profiles } = ids.length
-      ? await supabaseAdmin.from("profiles").select("id, email").in("id", ids)
+      ? await supabaseAdmin.from("profiles").select("id, email, full_name").in("id", ids)
       : { data: [] as any[] };
-    const emails = new Map((profiles ?? []).map((p: any) => [p.id, p.email]));
+    const profilesById = new Map((profiles ?? []).map((p: any) => [p.id, p]));
 
-    return (rows ?? []).map((r: any) => ({ ...r, user_email: emails.get(r.user_id) ?? null }));
+    return (rows ?? []).map((r: any) => ({
+      ...r,
+      user_email: profilesById.get(r.user_id)?.email ?? null,
+      user_full_name: profilesById.get(r.user_id)?.full_name ?? null,
+    }));
   });
 
 const grantSchema = z.object({

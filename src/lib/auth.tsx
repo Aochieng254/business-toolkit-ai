@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { shouldLogSuccessfulSignIn } from "@/lib/auth-audit";
 
 type AuthContextValue = {
   session: Session | null;
@@ -21,8 +22,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
+      if (s?.user && shouldLogSuccessfulSignIn(event)) {
+        void supabase
+          .from("login_audit_logs")
+          .insert({ user_id: s.user.id })
+          .then(
+            ({ error }) => {
+              if (error) console.warn("Could not record sign-in audit event.");
+            },
+            () => console.warn("Could not record sign-in audit event."),
+          );
+      }
     });
 
     supabase.auth.getSession().then(({ data }) => {
